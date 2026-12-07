@@ -1,0 +1,174 @@
+---
+import Section from './Section.astro';
+import Seg from './Seg.astro';
+import Slider from './Slider.astro';
+import Switch from './Switch.astro';
+import { PALETTES } from '../lib/palettes.ts';
+import { FORMATS, SHAPE_LABELS } from '../lib/types.ts';
+
+const FORMAT_ICONS: Record<string, [number, number]> = { free: [12, 9], wide: [16, 9], story: [9, 16], post: [12, 15], square: [14, 14] };
+const formatOptions = [
+  { value: 'free', label: 'Free', size: 'Fits grid' },
+  ...Object.entries(FORMATS).map(([value, f]) => ({ value, label: f.label, size: `${f.w}x${f.h}`, hint: f.hint })),
+];
+
+const SIZES = ['16x16', '24x24', '32x32', '48x48', '64x32'];
+const SHAPE_GLYPHS: Record<string, string> = {
+  square: '<rect x="3" y="3" width="10" height="10"/>',
+  rounded: '<rect x="3" y="3" width="10" height="10" rx="3"/>',
+  circle: '<circle cx="8" cy="8" r="5"/>',
+  diamond: '<path d="M8 2.5 13.5 8 8 13.5 2.5 8Z"/>',
+  cross: '<path d="M6.5 3h3v3.5H13v3H9.5V13h-3V9.5H3v-3h3.5Z"/>',
+  pill: '<rect x="1.5" y="5" width="13" height="6" rx="3"/>',
+};
+---
+
+<Section title="Format">
+  <div class="grid grid-cols-5 border border-line" role="group" aria-label="Output format" data-seg="format">
+    {
+      formatOptions.map((o) => {
+        const [w, h] = FORMAT_ICONS[o.value];
+        return (
+          <button
+            type="button"
+            data-value={o.value}
+            aria-pressed={o.value === 'free' ? 'true' : 'false'}
+            title={'hint' in o ? `${o.label} ${o.size}, ${o.hint}` : 'Canvas hugs the grid'}
+            class="flex h-16 flex-col items-center justify-center gap-1 border-l border-line first:border-l-0 hover:bg-sunken aria-pressed:bg-ink aria-pressed:text-panel"
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <rect x={(18 - w) / 2 + 0.5} y={(18 - h) / 2 + 0.5} width={w - 1} height={h - 1} fill="none" stroke="currentColor" stroke-dasharray={o.value === 'free' ? '2 1.5' : undefined} />
+            </svg>
+            <span class="text-[11px] font-medium">{o.label}</span>
+            <span class="font-mono text-[9px] opacity-60">{o.size}</span>
+          </button>
+        );
+      })
+    }
+  </div>
+  <p class="text-[11px] leading-relaxed text-mute">Formats reshape the grid to the aspect ratio and export PNG at exact pixel size. The grid is centered with background padding if it does not fill the frame.</p>
+</Section>
+
+<Section title="Grid">
+  <div class="grid grid-cols-5 border border-line" role="group" aria-label="Grid size presets" data-seg="size">
+    {
+      SIZES.map((s) => (
+        <button
+          type="button"
+          data-value={s}
+          aria-pressed="false"
+          class="h-8 border-l border-line font-mono text-[10px] first:border-l-0 hover:bg-sunken aria-pressed:bg-ink aria-pressed:text-panel"
+        >
+          {s}
+        </button>
+      ))
+    }
+  </div>
+  <div class="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+    <label class="flex flex-col gap-1 text-xs text-mute">
+      Columns
+      <input id="grid-cols" type="number" min="4" max="128" class="gm-input" />
+    </label>
+    <span class="pb-2 font-mono text-xs text-mute">x</span>
+    <label class="flex flex-col gap-1 text-xs text-mute">
+      Rows
+      <input id="grid-rows" type="number" min="4" max="128" class="gm-input" />
+    </label>
+  </div>
+  <Slider id="grid-margin" label="Export margin (cells)" min={0} max={8} step={1} value={1} />
+  <Switch id="grid-guides" label="Show grid guides" checked />
+</Section>
+
+<Section title="Cell shape">
+  <div class="grid grid-cols-6 border border-line" role="group" aria-label="Cell shape" data-seg="shape">
+    {
+      Object.entries(SHAPE_LABELS).map(([value, label]) => (
+        <button
+          type="button"
+          data-value={value}
+          title={label}
+          aria-pressed="false"
+          class="flex h-12 flex-col items-center justify-center gap-1 border-l border-line text-[9px] font-medium tracking-wide uppercase first:border-l-0 hover:bg-sunken aria-pressed:bg-ink aria-pressed:text-panel"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" set:html={SHAPE_GLYPHS[value]} />
+          {label}
+        </button>
+      ))
+    }
+  </div>
+  <div data-shape-only="rounded">
+    <Slider id="shape-radius" label="Corner radius" min={0} max={0.5} step={0.01} value={0.3} format="pct" />
+  </div>
+  <div data-shape-only="pill">
+    <Seg
+      name="pill-axis"
+      label="Merge direction"
+      value="auto"
+      options={[
+        { value: 'h', label: 'Rows' },
+        { value: 'v', label: 'Columns' },
+        { value: 'auto', label: 'Auto', title: 'Rows first, leftovers joined as columns' },
+      ]}
+    />
+  </div>
+  <Slider id="shape-gap" label="Gap" min={0} max={0.6} step={0.01} value={0.12} format="pct" />
+  <Switch id="shape-tone" label="Size by tone (halftone)" hint="Scales each cell by its sampled density. Not used by Pill." />
+</Section>
+
+<Section title="Color">
+  <Seg
+    name="color-mode"
+    value="solid"
+    options={[
+      { value: 'solid', label: 'Solid' },
+      { value: 'palette', label: 'Palette', title: 'Map tone or brush slot to 2 to 6 colors' },
+      { value: 'original', label: 'Original', title: 'Use colors sampled from the image' },
+    ]}
+  />
+  <div class="grid grid-cols-2 gap-1" role="list" aria-label="Color presets">
+    {
+      PALETTES.map((p) => (
+        <button
+          type="button"
+          role="listitem"
+          data-palette={p.id}
+          title={p.name}
+          class="flex h-8 items-center gap-2 border border-line px-1.5 text-left text-[11px] hover:border-line-strong aria-pressed:border-line-strong aria-pressed:outline aria-pressed:outline-line-strong"
+          aria-pressed="false"
+        >
+          <span class="flex h-4 flex-none border border-line" style={`background:${p.bg}`}>
+            {p.palette.map((c) => (
+              <span class="block h-full w-1.5" style={`background:${c}`} />
+            ))}
+          </span>
+          <span class="truncate">{p.name}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="flex flex-col gap-2" data-colormode-only="solid">
+    <div class="flex items-center gap-2">
+      <input type="color" id="color-fg" aria-label="Foreground color" />
+      <input type="text" id="color-fg-hex" class="gm-input" spellcheck="false" aria-label="Foreground hex" />
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-2" data-colormode-only="palette">
+    <div class="flex items-center justify-between">
+      <span class="text-xs text-mute">Palette, light to heavy ink</span>
+      <div class="flex gap-1">
+        <button type="button" class="gm-btn gm-icon-btn" id="palette-remove" aria-label="Remove color">-</button>
+        <button type="button" class="gm-btn gm-icon-btn" id="palette-add" aria-label="Add color">+</button>
+      </div>
+    </div>
+    <div id="palette-colors" class="flex flex-wrap gap-1"></div>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <input type="color" id="color-bg" aria-label="Background color" />
+    <input type="text" id="color-bg-hex" class="gm-input" spellcheck="false" aria-label="Background hex" />
+  </div>
+  <Switch id="color-transparent" label="Transparent background" />
+  <p id="contrast-note" class="text-[11px] text-mute"></p>
+</Section>

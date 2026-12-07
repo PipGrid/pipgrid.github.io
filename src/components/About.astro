@@ -1,0 +1,110 @@
+---
+/**
+ * Crawlable copy below the editor. The editor fills the first screen,
+ * this section is what search engines and curious visitors read.
+ */
+import { SITE, PAGES, pagePath, type PageSpec } from '../lib/site.ts';
+
+interface Props {
+  page: PageSpec;
+}
+const { page } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const others = PAGES.filter((p) => p.slug !== page.slug);
+
+const steps = [
+  ['Pick a source', 'Draw cells by hand, type text with the 5x7 LED font, or drop, paste or upload any PNG, JPG, WebP or SVG.'],
+  ['Style the grid', 'Choose the cell shape, gap and colors. Turn on size by tone for halftone dots, or switch to Pill to merge neighbors into capsules.'],
+  ['Export', 'Download SVG, copy the markup straight into Figma or HTML, or save PNG at the exact size of the Wide, Story, Post or Square format.'],
+];
+
+const faq = [
+  ['Is Pipgrid free?', 'Yes. There is no account, no watermark and no limit on exports.'],
+  [
+    'Are my images uploaded anywhere?',
+    'No. Images are decoded and sampled inside your browser. Nothing is sent to a server, and your work autosaves only on your device.',
+  ],
+  [
+    'Can I edit the result in Figma?',
+    'Yes. Copy SVG puts clean markup on the clipboard. Paste it into Figma and every dot, square or pill arrives as its own vector layer, grouped by color.',
+  ],
+  [
+    'How do I make a halftone from a photo?',
+    'Open the Image tab and drop a photo. Choose the Dot shape, turn on Size by tone and set the threshold near 5%. For a print look, try Diffuse or Ordered dithering instead.',
+  ],
+  [
+    'How do I make dot matrix or LED text?',
+    'Open the Text tab and keep the 5x7 font. It stays sharp on any grid size. Use the Dot shape and the Amber Matrix or Acid Green palette for a classic LED sign.',
+  ],
+  [
+    'What sizes can I export?',
+    'SVG scales to any size. PNG exports at 1x, 2x or 4x. With a format selected, 1x is exactly 1920x1080 for Wide, 1080x1920 for Story, 1080x1350 for Post and 1080x1080 for Square.',
+  ],
+  ['What are connected pills?', 'Pill mode joins neighboring active cells of the same color into rounded capsules along rows, columns, or automatically by the longest runs.'],
+];
+---
+
+<section class="border-t border-line bg-panel" aria-labelledby="about-title">
+  <div class="mx-auto grid max-w-5xl gap-12 px-6 py-16 lg:grid-cols-[1fr_1.4fr]">
+    <div>
+      <h2 id="about-title" class="text-2xl font-bold tracking-tight">
+        {page.slug ? `Free ${page.h1.toLowerCase()} by ${SITE.name}` : `${SITE.name} is a free ${SITE.tagline.toLowerCase()}`}
+      </h2>
+      <p class="mt-4 text-sm leading-relaxed text-mute">{page.lead}</p>
+      <ul class="mt-6 flex flex-col gap-2 text-sm">
+        {SITE.features.map((f) => <li class="border-l-2 border-accent pl-3">{f}</li>)}
+      </ul>
+      <nav class="mt-8" aria-label="More tools">
+        <h2 class="gm-label">More tools</h2>
+        <ul class="mt-3 flex flex-col gap-1 text-sm">
+          {
+            others.map((p) => (
+              <li>
+                <a class="underline decoration-line underline-offset-4 hover:decoration-accent" href={`${base}${pagePath(p.slug)}`}>
+                  {p.nav}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <div class="flex flex-col gap-10">
+      <div>
+        <h2 class="gm-label">How it works</h2>
+        <ol class="mt-4 grid gap-4 sm:grid-cols-3">
+          {
+            steps.map(([t, d], i) => (
+              <li class="border border-line p-4">
+                <span class="font-mono text-xs text-accent">0{i + 1}</span>
+                <h3 class="mt-1 text-sm font-semibold">{t}</h3>
+                <p class="mt-2 text-xs leading-relaxed text-mute">{d}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div>
+        <h2 class="gm-label">Questions</h2>
+        <div class="mt-4 border-t border-line">
+          {
+            faq.map(([q, a]) => (
+              <details class="group border-b border-line py-3">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium">
+                  <h3>{q}</h3>
+                  <span class="font-mono text-mute group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+                </summary>
+                <p class="mt-2 text-sm leading-relaxed text-mute">{a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="border-t border-line px-6 py-6 text-center text-xs text-mute">
+    {SITE.name}. Runs locally in your browser. No uploads, no accounts.
+  </footer>
+</section>

@@ -1,0 +1,21 @@
+---
+/** Labeled range input. The <output> shows the value formatted by `data-format` (pct, int, dec, px). */
+interface Props {
+  id: string;
+  label: string;
+  min: number;
+  max: number;
+  step?: number;
+  value: number;
+  format?: 'pct' | 'int' | 'dec' | 'signed';
+}
+const { id, label, min, max, step = 1, value, format = 'int' } = Astro.props;
+---
+
+<div class="flex flex-col gap-0.5" data-row={id}>
+  <div class="flex items-center justify-between text-xs">
+    <label for={id} class="text-mute">{label}</label>
+    <output for={id} data-out={id} data-format={format} class="font-mono text-[11px] tabular-nums"></output>
+  </div>
+  <input type="range" id={id} min={min} max={max} step={step} value={value} />
+</div>

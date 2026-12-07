@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import InputPanels from './InputPanels.astro';
+import StylePanels from './StylePanels.astro';
+import ExportPanel from './ExportPanel.astro';
+import Logo from './Logo.astro';
+import About from './About.astro';
+import { PRESETS } from '../lib/presets.ts';
+import { SITE, type PageSpec } from '../lib/site.ts';
+
+interface Props {
+  page: PageSpec;
+}
+const { page } = Astro.props;
+---
+
+<Base title={page.title} description={page.description} appSchema>
+  <div data-app data-page={page.slug} data-preset={page.preset} data-start-mode={page.mode} class="grid h-dvh grid-rows-[44px_minmax(0,1fr)_minmax(0,46dvh)] lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[44px_minmax(0,1fr)]">
+    <!-- Top bar -->
+    <header class="col-span-full flex items-center gap-3 border-b border-line bg-panel px-3">
+      <a href={import.meta.env.BASE_URL} class="flex flex-none items-center gap-2" aria-label={`${SITE.name} home`}>
+        <Logo size={20} />
+        <span class="text-sm font-bold tracking-[0.08em] uppercase">{SITE.name}</span>
+      </a>
+      <h1 class="sr-only text-xs font-normal text-mute md:not-sr-only md:truncate">{page.h1}</h1>
+
+      <div class="ml-auto flex items-center gap-2">
+        <label class="hidden items-center gap-2 text-xs text-mute sm:flex">
+          Preset
+          <select id="preset" class="gm-input h-8 w-40 font-sans">
+            <option value="">Choose...</option>
+            {PRESETS.map((p) => <option value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+        <div class="flex">
+          <button type="button" class="gm-btn gm-icon-btn" id="undo" aria-label="Undo" title="Undo (Ctrl/Cmd + Z)" disabled><Icon name="undo" /></button>
+          <button type="button" class="gm-btn gm-icon-btn -ml-px" id="redo" aria-label="Redo" title="Redo (Ctrl/Cmd + Shift + Z)" disabled><Icon name="redo" /></button>
+        </div>
+        <button type="button" class="gm-btn gm-icon-btn" id="toggle-guides" aria-label="Toggle grid guides" title="Grid guides (Ctrl/Cmd + ')"><Icon name="grid" /></button>
+        <button type="button" class="gm-btn gm-btn-primary" id="export-svg-top"><Icon name="download" /><span class="hidden sm:inline">Export</span> SVG</button>
+      </div>
+    </header>
+
+    <!-- Stage -->
+    <main class="relative flex min-h-0 min-w-0 flex-col" aria-label="Editor">
+      <div id="stage" class="gm-stage-dots flex min-h-0 flex-1 overflow-auto p-3">
+        <canvas id="canvas" class="m-auto block flex-none touch-none border border-line" aria-label="Grid canvas. Click and drag to paint cells."></canvas>
+      </div>
+      <div
+          id="drop-overlay"
+          class="pointer-events-none absolute inset-3 flex items-center justify-center border-2 border-dashed border-accent bg-panel/85 text-sm font-semibold"
+          hidden
+        >
+          Drop image to sample it onto the grid
+        </div>
+      <footer class="flex h-8 flex-none items-center gap-4 overflow-hidden border-t border-line bg-panel px-3 font-mono text-[11px] whitespace-nowrap text-mute">
+        <span id="stat-size"></span>
+        <span id="stat-active"></span>
+        <span class="hidden sm:inline" id="stat-shapes"></span>
+        <span class="hidden sm:inline" id="stat-bytes"></span>
+        <span id="stat-cell" class="ml-auto hidden sm:inline"></span>
+        <div class="ml-auto flex flex-none items-center border border-line sm:ml-0" role="group" aria-label="Zoom">
+          <button type="button" id="zoom-out" class="h-6 w-6 hover:bg-sunken" aria-label="Zoom out" title="Zoom out (-)">-</button>
+          <button type="button" id="zoom-label" class="h-6 min-w-12 border-x border-line px-1 hover:bg-sunken" title="Fit to stage (0)">Fit</button>
+          <button type="button" id="zoom-in" class="h-6 w-6 hover:bg-sunken" aria-label="Zoom in" title="Zoom in (+, Ctrl + wheel)">+</button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Inspector -->
+    <aside
+      class="min-h-0 overflow-y-auto border-t border-line bg-panel lg:border-t-0 lg:border-l"
+      aria-label="Inspector"
+    >
+      <InputPanels />
+      <StylePanels />
+      <ExportPanel />
+      <p class="px-4 py-4 text-[11px] leading-relaxed text-mute">
+        Runs locally in your browser. No uploads, no accounts. Work autosaves on this device.
+      </p>
+    </aside>
+  </div>
+
+  <About page={page} />
+
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-12 left-1/2 z-50 -translate-x-1/2 border border-line-strong bg-ink px-3 py-1.5 text-xs text-panel opacity-0 transition-opacity"
+  >
+  </div>
+
+  <script>
+    import { mountApp } from '../scripts/app.ts';
+    mountApp();
+  </script>
+</Base>

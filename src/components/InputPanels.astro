@@ -1,0 +1,159 @@
+---
+import Section from './Section.astro';
+import Seg from './Seg.astro';
+import Slider from './Slider.astro';
+import Switch from './Switch.astro';
+import Icon from './Icon.astro';
+---
+
+<div class="grid grid-cols-3 border-b border-line" role="tablist" aria-label="Input mode">
+  {
+    [
+      ['draw', 'Draw'],
+      ['text', 'Text'],
+      ['image', 'Image'],
+    ].map(([v, l]) => (
+      <button
+        type="button"
+        role="tab"
+        data-mode={v}
+        aria-selected={v === 'draw' ? 'true' : 'false'}
+        class="h-10 border-l border-line text-xs font-semibold tracking-wide uppercase first:border-l-0 aria-selected:bg-ink aria-selected:text-panel hover:bg-sunken aria-selected:hover:bg-ink"
+      >
+        {l}
+      </button>
+    ))
+  }
+</div>
+
+<!-- Draw -->
+<div data-panel="draw">
+  <Section title="Brush">
+    <div class="gm-seg" role="group" aria-label="Tool" data-seg="tool">
+      <button type="button" data-value="brush" aria-pressed="true" title="Brush (B)"><span class="inline-flex items-center gap-1.5"><Icon name="brush" />Brush</span></button>
+      <button type="button" data-value="eraser" aria-pressed="false" title="Eraser (E)"><span class="inline-flex items-center gap-1.5"><Icon name="eraser" />Erase</span></button>
+      <button type="button" data-value="fill" aria-pressed="false" title="Fill (G)"><span class="inline-flex items-center gap-1.5"><Icon name="fill" />Fill</span></button>
+    </div>
+    <div id="brush-ink-row" class="flex flex-col gap-1.5" hidden>
+      <span class="text-xs text-mute">Brush color</span>
+      <div id="brush-swatches" class="flex flex-wrap gap-1"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" class="gm-btn" id="sym-h" aria-pressed="false" title="Mirror left and right"><Icon name="mirrorH" />Mirror X</button>
+      <button type="button" class="gm-btn" id="sym-v" aria-pressed="false" title="Mirror top and bottom"><Icon name="mirrorV" />Mirror Y</button>
+    </div>
+    <p class="text-[11px] leading-relaxed text-mute">Right click erases. Shift click draws a line from the last point.</p>
+  </Section>
+  <Section title="Canvas">
+    <div class="grid grid-cols-2 gap-2">
+      <button type="button" class="gm-btn" id="act-invert"><Icon name="invert" />Invert</button>
+      <button type="button" class="gm-btn" id="act-clear"><Icon name="trash" />Clear</button>
+      <button type="button" class="gm-btn" id="act-flip-h"><Icon name="mirrorH" />Flip X</button>
+      <button type="button" class="gm-btn" id="act-flip-v"><Icon name="mirrorV" />Flip Y</button>
+    </div>
+    <div class="flex items-center justify-between">
+      <span class="text-xs text-mute">Nudge</span>
+      <div class="flex gap-1">
+        <button type="button" class="gm-btn gm-icon-btn" data-nudge="-1,0" aria-label="Nudge left">&larr;</button>
+        <button type="button" class="gm-btn gm-icon-btn" data-nudge="0,-1" aria-label="Nudge up">&uarr;</button>
+        <button type="button" class="gm-btn gm-icon-btn" data-nudge="0,1" aria-label="Nudge down">&darr;</button>
+        <button type="button" class="gm-btn gm-icon-btn" data-nudge="1,0" aria-label="Nudge right">&rarr;</button>
+      </div>
+    </div>
+  </Section>
+</div>
+
+<!-- Text -->
+<div data-panel="text" hidden>
+  <Section title="Text">
+    <textarea
+      id="text-input"
+      rows="3"
+      spellcheck="false"
+      class="gm-input h-auto resize-y py-2 font-sans text-sm leading-snug"
+      placeholder="Type here">PIP
+GRID</textarea
+    >
+    <Seg
+      name="text-font"
+      label="Font"
+      value="matrix"
+      options={[
+        { value: 'matrix', label: '5x7', title: 'Built-in dot-matrix font, crisp at any grid size' },
+        { value: 'sans', label: 'Sans' },
+        { value: 'mono', label: 'Mono' },
+        { value: 'serif', label: 'Serif' },
+      ]}
+    />
+    <div data-vector-only hidden class="flex flex-col gap-3">
+      <Seg
+        name="text-weight"
+        label="Weight"
+        value="700"
+        options={[
+          { value: '400', label: 'Regular' },
+          { value: '600', label: 'Semi' },
+          { value: '800', label: 'Heavy' },
+        ]}
+      />
+      <Switch id="text-italic" label="Italic" />
+      <Slider id="text-threshold" label="Coverage threshold" min={0.1} max={0.9} step={0.01} value={0.45} format="pct" />
+    </div>
+    <Slider id="text-tracking" label="Tracking" min={-2} max={6} step={1} value={1} format="signed" />
+    <Slider id="text-leading" label="Line spacing" min={0} max={6} step={1} value={1} />
+    <div data-matrix-only>
+      <Slider id="text-scale" label="Glyph scale (0 = fit)" min={0} max={8} step={1} value={0} />
+    </div>
+    <p class="text-[11px] leading-relaxed text-mute">5x7 stays legible on small grids. Vector fonts need about 24 rows or more.</p>
+  </Section>
+</div>
+
+<!-- Image -->
+<div data-panel="image" hidden>
+  <Section title="Image">
+    <label
+      id="dropzone"
+      class="gm-checker flex cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-line-strong px-3 py-5 text-center text-xs"
+    >
+      <Icon name="upload" />
+      <span class="font-medium">Drop, browse or paste</span>
+      <span class="text-[11px] text-mute">PNG, JPG, WebP, GIF, SVG. Stays on this device.</span>
+      <input id="image-file" type="file" accept="image/*,.svg" class="sr-only" />
+    </label>
+    <p id="image-name" class="truncate font-mono text-[11px] text-mute">No image loaded</p>
+    <Seg
+      name="image-fit"
+      label="Fit"
+      value="contain"
+      options={[
+        { value: 'contain', label: 'Contain' },
+        { value: 'cover', label: 'Cover' },
+        { value: 'stretch', label: 'Stretch' },
+      ]}
+    />
+    <Seg
+      name="image-channel"
+      label="Sample"
+      value="luminance"
+      options={[
+        { value: 'luminance', label: 'Luminance', title: 'Dark pixels become ink' },
+        { value: 'alpha', label: 'Alpha', title: 'Any opaque pixel becomes ink' },
+      ]}
+    />
+    <Slider id="image-threshold" label="Threshold" min={0} max={1} step={0.01} value={0.5} format="pct" />
+    <Slider id="image-contrast" label="Contrast" min={0.2} max={4} step={0.05} value={1.2} format="dec" />
+    <Slider id="image-brightness" label="Ink boost" min={-0.5} max={0.5} step={0.01} value={0} format="signed" />
+    <Seg
+      name="image-dither"
+      label="Dithering"
+      value="none"
+      options={[
+        { value: 'none', label: 'None' },
+        { value: 'fs', label: 'Diffuse', title: 'Floyd-Steinberg error diffusion' },
+        { value: 'bayer', label: 'Ordered', title: 'Bayer 4x4 ordered dither' },
+      ]}
+    />
+    <Switch id="image-invert" label="Invert (light is ink)" />
+    <p class="text-[11px] leading-relaxed text-mute">For halftone photos: threshold near 5%, Dot shape, size by tone on.</p>
+  </Section>
+</div>

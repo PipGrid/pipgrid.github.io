@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import { SITE } from '../lib/site.ts';
+---
+
+<Base title={`Page not found | ${SITE.name}`} description={SITE.description} noindex>
+  <main class="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
+    <Logo size={48} />
+    <h1 class="font-mono text-5xl font-bold tracking-tight">404</h1>
+    <p class="max-w-sm text-sm text-mute">This page does not exist. The editor is one click away.</p>
+    <a href={import.meta.env.BASE_URL} class="gm-btn gm-btn-primary h-10 px-5">Open {SITE.name}</a>
+  </main>
+</Base>

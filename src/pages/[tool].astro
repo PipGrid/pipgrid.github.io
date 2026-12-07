@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from 'astro';
+import EditorPage from '../components/EditorPage.astro';
+import { PAGES, type PageSpec } from '../lib/site.ts';
+
+export const getStaticPaths = (() =>
+  PAGES.filter((p) => p.slug).map((page) => ({ params: { tool: page.slug }, props: { page } }))) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: PageSpec };
+---
+
+<EditorPage page={page} />

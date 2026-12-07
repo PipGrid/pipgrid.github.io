@@ -1,0 +1,12 @@
+---
+/** Pipgrid mark: a 3x3 grid of pips, one lit. Same drawing as public/favicon.svg. */
+interface Props {
+  size?: number;
+}
+const { size = 20 } = Astro.props;
+const pips = [0, 1, 2].flatMap((y) => [0, 1, 2].map((x) => [x, y] as const));
+---
+
+<svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true">
+  {pips.map(([x, y]) => <circle cx={3.5 + x * 6.5} cy={3.5 + y * 6.5} r="2.75" fill={x === 2 && y === 2 ? '#ff4f00' : 'currentColor'} />)}
+</svg>

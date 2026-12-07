@@ -1,0 +1,28 @@
+---
+/** Segmented control. app.ts finds it by `data-seg` and toggles aria-pressed. */
+interface Option {
+  value: string;
+  label: string;
+  title?: string;
+}
+interface Props {
+  name: string;
+  options: Option[];
+  value?: string;
+  label?: string;
+}
+const { name, options, value, label } = Astro.props;
+---
+
+<div class="flex flex-col gap-1.5">
+  {label && <span class="text-xs text-mute">{label}</span>}
+  <div class="gm-seg" role="group" aria-label={label ?? name} data-seg={name}>
+    {
+      options.map((o) => (
+        <button type="button" data-value={o.value} title={o.title ?? o.label} aria-pressed={o.value === value ? 'true' : 'false'}>
+          {o.label}
+        </button>
+      ))
+    }
+  </div>
+</div>

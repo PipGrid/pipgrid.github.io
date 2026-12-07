@@ -1,0 +1,14 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  checked?: boolean;
+  hint?: string;
+}
+const { id, label, checked = false, hint } = Astro.props;
+---
+
+<label class="gm-check" for={id} title={hint}>
+  <span>{label}</span>
+  <input type="checkbox" class="gm-switch" id={id} checked={checked} role="switch" />
+</label>

@@ -1,0 +1,217 @@
+@import 'tailwindcss';
+
+/* Neutral surface tokens. Light by default, dark follows the OS. */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  --color-surface: var(--gm-surface);
+  --color-panel: var(--gm-panel);
+  --color-sunken: var(--gm-sunken);
+  --color-line: var(--gm-line);
+  --color-line-strong: var(--gm-line-strong);
+  --color-ink: var(--gm-ink);
+  --color-mute: var(--gm-mute);
+  --color-accent: #ff4f00;
+  --color-accent-ink: #ffffff;
+}
+
+:root {
+  color-scheme: light dark;
+  --gm-surface: #e9e8e4;
+  --gm-panel: #f6f5f2;
+  --gm-sunken: #ecebe7;
+  --gm-line: #d4d2cc;
+  --gm-line-strong: #111111;
+  --gm-ink: #111111;
+  --gm-mute: #6b6a66;
+  --gm-check-a: #dddcd8;
+  --gm-check-b: #f2f1ee;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --gm-surface: #0d0d0d;
+    --gm-panel: #171717;
+    --gm-sunken: #111111;
+    --gm-line: #2c2c2c;
+    --gm-line-strong: #f2f2f2;
+    --gm-ink: #f2f2f2;
+    --gm-mute: #8d8d8a;
+    --gm-check-a: #1f1f1f;
+    --gm-check-b: #2a2a2a;
+  }
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--gm-surface);
+  color: var(--gm-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .gm-label {
+    @apply text-[10px] font-semibold tracking-[0.12em] text-mute uppercase;
+  }
+
+  .gm-btn {
+    @apply inline-flex h-8 items-center justify-center gap-1.5 border border-line bg-panel px-2.5 text-xs font-medium text-ink transition-colors select-none hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-35;
+  }
+
+  .gm-btn-primary {
+    @apply border-line-strong bg-ink text-panel hover:bg-accent hover:border-accent hover:text-accent-ink;
+  }
+
+  .gm-icon-btn {
+    @apply w-8 px-0;
+  }
+
+  /* Segmented control: a row of buttons, the pressed one is inverted. */
+  .gm-seg {
+    @apply grid auto-cols-fr grid-flow-col border border-line;
+  }
+  .gm-seg > button {
+    @apply h-8 border-l border-line px-1 text-[11px] font-medium text-ink first:border-l-0 hover:bg-sunken focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-accent;
+  }
+  .gm-seg > button[aria-pressed='true'] {
+    @apply bg-ink text-panel hover:bg-ink;
+  }
+
+  .gm-input {
+    @apply h-8 w-full border border-line bg-panel px-2 font-mono text-xs text-ink outline-none focus:border-line-strong;
+  }
+
+  .gm-check {
+    @apply flex cursor-pointer items-center justify-between gap-2 text-xs select-none;
+  }
+}
+
+/* Range input: thin track, square thumb. */
+input[type='range'] {
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--gm-line-strong);
+}
+input[type='range']::-moz-range-track {
+  height: 1px;
+  background: var(--gm-line-strong);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5.5px;
+  background: var(--gm-panel);
+  border: 1px solid var(--gm-line-strong);
+}
+input[type='range']::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  background: var(--gm-panel);
+  border: 1px solid var(--gm-line-strong);
+}
+input[type='range']:focus-visible::-webkit-slider-thumb {
+  background: #ff4f00;
+  border-color: #ff4f00;
+}
+
+/* Switch built from a checkbox. */
+input.gm-switch {
+  appearance: none;
+  position: relative;
+  width: 28px;
+  height: 16px;
+  flex: none;
+  border: 1px solid var(--gm-line-strong);
+  background: var(--gm-panel);
+  cursor: pointer;
+}
+input.gm-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  background: var(--gm-line-strong);
+  transition: transform 120ms ease;
+}
+input.gm-switch:checked {
+  background: var(--gm-ink);
+}
+input.gm-switch:checked::after {
+  background: var(--gm-panel);
+  transform: translateX(12px);
+}
+input.gm-switch:focus-visible {
+  outline: 2px solid #ff4f00;
+  outline-offset: 1px;
+}
+
+input[type='color'] {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--gm-line);
+  background: none;
+  cursor: pointer;
+  flex: none;
+}
+input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 2px;
+}
+input[type='color']::-webkit-color-swatch {
+  border: none;
+}
+input[type='color']::-moz-color-swatch {
+  border: none;
+}
+
+.gm-checker {
+  background-color: var(--gm-check-b);
+  background-image:
+    linear-gradient(45deg, var(--gm-check-a) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--gm-check-a) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--gm-check-a) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--gm-check-a) 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+
+.gm-stage-dots {
+  background-image: radial-gradient(var(--gm-line) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: #ff4f00;
+  color: #fff;
+}
+
+.gm-btn[aria-pressed='true'] {
+  background: var(--gm-ink);
+  color: var(--gm-panel);
+  border-color: var(--gm-line-strong);
+}

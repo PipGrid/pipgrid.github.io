@@ -1,0 +1,27 @@
+---
+import Section from './Section.astro';
+import Seg from './Seg.astro';
+import Icon from './Icon.astro';
+---
+
+<Section title="Export">
+  <div class="grid grid-cols-2 gap-2">
+    <button type="button" class="gm-btn gm-btn-primary" id="export-svg" title="Download SVG (Ctrl/Cmd + S)"><Icon name="download" />SVG</button>
+    <button type="button" class="gm-btn" id="copy-svg" title="Copy SVG markup (Ctrl/Cmd + Shift + C)"><Icon name="copy" />Copy SVG</button>
+  </div>
+  <div class="grid grid-cols-[1fr_auto] items-end gap-2">
+    <Seg
+      name="png-scale"
+      label="PNG scale"
+      value="2"
+      options={[
+        { value: '1', label: '1x' },
+        { value: '2', label: '2x' },
+        { value: '4', label: '4x' },
+      ]}
+    />
+    <button type="button" class="gm-btn" id="export-png"><Icon name="download" />PNG</button>
+  </div>
+  <p id="png-size" class="font-mono text-[11px] text-mute"></p>
+  <button type="button" class="gm-btn" id="share-link" title="Copy a link that contains this design"><Icon name="link" />Copy share link</button>
+</Section>
