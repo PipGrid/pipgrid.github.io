@@ -209,6 +209,32 @@ Free, no sign-up, clean SVG out.
 >
 > Use it for LED signage mockups, brand marks, posters, album covers, halftone portraits, app icons and website patterns.
 
+**XXL** (3064 символа, 538 слов). Для полей с требованием «минимум 2000 символов»:
+
+> Pipgrid is a free, browser-based generator for dot matrix, pixel art and halftone graphics. It turns typed text, photos, logos and hand-drawn shapes into modular grid artwork that you can paste straight into Figma as editable vectors or export as a high resolution PNG.
+>
+> Why it exists
+> Dot matrix lettering, halftone portraits and pixel icons look simple, but building them by hand means placing hundreds of circles or squares one by one. Change the spacing, the dot size or the color, and you start over. Pipgrid does the grid for you, so you can explore ideas in seconds instead of hours.
+>
+> Three ways to start
+> Draw: paint cells with a brush, eraser and flood fill. Turn on mirror symmetry left to right, top to bottom or both to build logos and icons fast. Right click erases, Shift click draws a straight line, and arrow keys nudge the whole artwork.
+> Type: write any text with the built-in 5x7 LED font, which stays crisp and legible even on a 16x16 grid. For larger layouts, switch to sans, mono or serif fonts with weight, italic, tracking and line spacing.
+> Drop an image: upload, drag in or paste any PNG, JPG, WebP, GIF or SVG. Pipgrid samples it onto the grid by luminance or alpha, with controls for threshold, contrast, ink boost and invert. Add Floyd-Steinberg or ordered 4x4 dithering for a print-style texture, and choose contain, cover or stretch to frame the image.
+>
+> Style every cell
+> Each cell can render as a square, rounded square, dot, diamond, cross or connected pill. Pill mode merges neighboring cells of the same color into smooth capsules by rows, by columns, or automatically by the longest runs. Set the gap from 0 to 60 percent, and turn on size by tone so dots grow and shrink with the image for a true halftone look.
+>
+> Color that fits your brand
+> Use a single solid color, map tones to a palette of 2 to 6 colors, paint with individual palette colors by brush, or keep the original colors sampled from your image. Ten curated presets cover Swiss Red, Monochrome Ink, Amber Matrix, Acid Green, Blueprint, Pocket LCD, Process CMYK and more. The background can be any color or fully transparent.
+>
+> Formats and export
+> Pick a grid from 4x4 up to 128x128 cells, or a ready format: Wide 1920x1080, Story 1080x1920, Post 1080x1350 or Square 1080x1080. The grid reshapes to the ratio and the PNG exports at the exact pixel size, at 1x, 2x or 4x. Copy SVG places clean markup on your clipboard, grouped by color with a proper viewBox, so every dot arrives in Figma or HTML as an editable vector, and the SVG file opens in any vector editor.
+>
+> Private, fast and free
+> Pipgrid runs entirely in your browser. Images are never uploaded, there is no account, no watermark and no export limit. Your work autosaves on your device, undo and redo cover every change, and a share link carries the whole design so you can send a draft to a teammate in one click.
+>
+> Great for LED signage and scoreboard mockups, brand marks and logo explorations, posters and album covers, halftone portraits, social posts and stories, app and game icons, and website hero patterns.
+
 ### Features (название -> описание)
 
 ```
